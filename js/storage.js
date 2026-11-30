@@ -60,6 +60,15 @@ function getTransactions() {
     return [];
   }
 
+  const storedTransactions = readData(STORAGE_KEYS.transactions, []);
+  const legacyTransactions = storedTransactions.filter((item) => !item.userId);
+
+  if (legacyTransactions.length) {
+    const ownedTransactions = storedTransactions.filter((item) => item.userId);
+    const migratedTransactions = legacyTransactions.map((item) => ({ ...item, userId: currentUser.id }));
+    saveData(STORAGE_KEYS.transactions, [...ownedTransactions, ...migratedTransactions]);
+  }
+
   return readData(STORAGE_KEYS.transactions, []).filter((item) => item.userId === currentUser.id);
 }
 
@@ -81,6 +90,15 @@ function getCategories() {
   const currentUser = getCurrentUser();
   if (!currentUser) {
     return [];
+  }
+
+  const storedCategories = readData(STORAGE_KEYS.categories, []);
+  const legacyCategories = storedCategories.filter((item) => !item.userId);
+
+  if (legacyCategories.length) {
+    const ownedCategories = storedCategories.filter((item) => item.userId);
+    const migratedCategories = legacyCategories.map((item) => ({ ...item, userId: currentUser.id }));
+    saveData(STORAGE_KEYS.categories, [...ownedCategories, ...migratedCategories]);
   }
 
   return readData(STORAGE_KEYS.categories, []).filter((item) => item.userId === currentUser.id);

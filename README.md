@@ -78,10 +78,15 @@ MoneyFlow/
 3. Inicie um servidor local simples, por exemplo:
 
 ```bash
-python -m http.server 8000
+py -m http.server 8000
+py -m http.server 8000 --directory "C:\Users\ian\Desktop\projeto will"
+
+Acesse o sistema: [http://localhost:8000](http://localhost:8000)
+
+Execute o comando acima no PowerShell, na pasta raiz do projeto (onde está o `index.html`). Aguarde a mensagem `Serving HTTP on ... port 8000` e mantenha o terminal aberto. Depois, abra [http://localhost:8000/](http://localhost:8000/) na barra de endereços do navegador — não digite o endereço no terminal. Se `py` não for reconhecido, tente `python -m http.server 8000`.
 ```
 
-4. Acesse `http://localhost:8000` no navegador.
+4. Acesse `c` no navegador.
 
 > O sistema também funciona ao abrir o arquivo `index.html` diretamente, porém o uso de um servidor local é recomendado para uma experiência mais estável.
 

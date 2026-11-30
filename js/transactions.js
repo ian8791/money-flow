@@ -4,6 +4,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+window.addEventListener('moneyflow:data-changed', () => {
+  if (document.getElementById('transactionForm')) {
+    renderTransactionsTable();
+  }
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === STORAGE_KEYS.transactions || event.key === STORAGE_KEYS.categories) {
+    if (document.getElementById('transactionForm')) {
+      populateCategoryFilter(document.getElementById('categoryFilter'));
+      renderTransactionsTable();
+    }
+  }
+});
+
 function initTransactionsPage() {
   const form = document.getElementById('transactionForm');
   const typeSelect = document.getElementById('transactionType');
@@ -201,6 +216,8 @@ function renderTransactionsTable() {
       return 0;
     });
 
+  updateTransactionsSummary(filteredTransactions);
+
   if (!filteredTransactions.length) {
     tableBody.innerHTML = `
       <tr>
@@ -231,4 +248,27 @@ function renderTransactionsTable() {
       `;
     })
     .join('');
+}
+
+function updateTransactionsSummary(transactions = getTransactions()) {
+  const totals = transactions.reduce(
+    (summary, transaction) => {
+      const value = Number(transaction.value || 0);
+      if (transaction.type === 'income') {
+        summary.income += value;
+      } else if (transaction.type === 'expense') {
+        summary.expense += value;
+      }
+      return summary;
+    },
+    { income: 0, expense: 0 }
+  );
+
+  const incomeElement = document.getElementById('sideIncomeTotal');
+  const expenseElement = document.getElementById('sideExpenseTotal');
+  const balanceElement = document.getElementById('sideBalanceTotal');
+
+  if (incomeElement) incomeElement.textContent = formatCurrency(totals.income);
+  if (expenseElement) expenseElement.textContent = formatCurrency(totals.expense);
+  if (balanceElement) balanceElement.textContent = formatCurrency(totals.income - totals.expense);
 }
